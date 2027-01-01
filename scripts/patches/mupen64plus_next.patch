@@ -1,0 +1,127 @@
+diff --git a/libretro/libretro.c b/libretro/libretro.c
+index cabae39..345742e 100644
+--- a/libretro/libretro.c
++++ b/libretro/libretro.c
+@@ -779,12 +779,11 @@ void update_controllers()
+         else if (!strcmp(var.value, "transfer"))
+             p1_pak = PLUGIN_TRANSFER_PAK;
+ 
+-        // If controller struct is not initialised yet, set pad_pak_types instead
+-        // which will be looked at when initialising the controllers.
++        // pad_pak_types is looked at when initialising the controllers, for
++        // each game: the struct may still be the last one's.
+         if (controller[0].control)
+             controller[0].control->Plugin = p1_pak;
+-        else
+-            pad_pak_types[0] = p1_pak;
++        pad_pak_types[0] = p1_pak;
+     }
+ 
+     var.key = CORE_NAME "-pak2";
+@@ -801,8 +800,7 @@ void update_controllers()
+ 
+         if (controller[1].control)
+             controller[1].control->Plugin = p2_pak;
+-        else
+-            pad_pak_types[1] = p2_pak;
++        pad_pak_types[1] = p2_pak;
+     }
+ 
+     var.key = CORE_NAME "-pak3";
+@@ -819,8 +817,7 @@ void update_controllers()
+ 
+         if (controller[2].control)
+             controller[2].control->Plugin = p3_pak;
+-        else
+-            pad_pak_types[2] = p3_pak;
++        pad_pak_types[2] = p3_pak;
+     }
+ 
+     var.key = CORE_NAME "-pak4";
+@@ -837,8 +834,7 @@ void update_controllers()
+ 
+         if (controller[3].control)
+             controller[3].control->Plugin = p4_pak;
+-        else
+-            pad_pak_types[3] = p4_pak;
++        pad_pak_types[3] = p4_pak;
+     }
+ 
+     var.key = CORE_NAME "-astick-deadzone";
+@@ -1986,6 +1982,12 @@ bool retro_load_game(const struct retro_game_info *game)
+     if (!emu_step_load_data())
+         return false;
+ 
++    // RomM TV: tells the frontend the paks this game uses (1 Memory Pak,
++    // 2 Rumble Pak), then takes the ones it picks.
++    unsigned paks = ROM_PAKS;
++    if (environ_cb(RETRO_ENVIRONMENT_PRIVATE | 64, &paks))
++        update_controllers();
++
+     if(current_rdp_type == RDP_PLUGIN_GLIDEN64 || current_rdp_type == RDP_PLUGIN_PARALLEL)
+     {
+        first_context_reset = true;
+diff --git a/mupen64plus-core/src/main/rom.c b/mupen64plus-core/src/main/rom.c
+index ed59d01..4362dd4 100644
+--- a/mupen64plus-core/src/main/rom.c
++++ b/mupen64plus-core/src/main/rom.c
+@@ -66,6 +66,7 @@ int g_rom_size = 0;
+ m64p_rom_header   ROM_HEADER;
+ rom_params        ROM_PARAMS;
+ m64p_rom_settings ROM_SETTINGS;
++unsigned          ROM_PAKS;
+ 
+ static m64p_system_type rom_country_code_to_system_type(uint16_t country_code);
+ 
+@@ -135,6 +136,23 @@ static void swap_copy_rom(void* dst, const void* src, size_t len, unsigned char*
+     }
+ }
+ 
++/* RomM TV: the paks the game uses (1 Memory Pak, 2 Rumble Pak). The database
++ * hardly ever says a game doesn't use one, it just leaves it out, and the
++ * settings then have it supported. Left out is taken for no where the entry
++ * says how the game saves: to its cartridge or a Memory Pak. Otherwise, or
++ * for a game that's not in it, it may use either. */
++static unsigned rom_paks(const romdatabase_entry* entry)
++{
++    int mempak, rumble, saves;
++    if (entry == NULL)
++        return 1 | 2;
++    mempak = isset_bitmask(entry->set_flags, ROMDATABASE_ENTRY_MEMPAK);
++    rumble = isset_bitmask(entry->set_flags, ROMDATABASE_ENTRY_RUMBLE);
++    saves = (mempak && entry->mempak)
++        || (isset_bitmask(entry->set_flags, ROMDATABASE_ENTRY_SAVETYPE) && entry->savetype != SAVETYPE_NONE);
++    return ((mempak ? entry->mempak : !saves) ? 1 : 0) | ((rumble ? entry->rumble : !saves) ? 2 : 0);
++}
++
+ m64p_error open_rom(const unsigned char* romimage, unsigned int size)
+ {
+     md5_state_t state;
+@@ -181,6 +199,7 @@ m64p_error open_rom(const unsigned char* romimage, unsigned int size)
+     if ((entry=ini_search_by_md5(digest)) != NULL ||
+         (entry=ini_search_by_crc(tohl(ROM_HEADER.CRC1),tohl(ROM_HEADER.CRC2))) != NULL)
+     {
++        ROM_PAKS = rom_paks(entry);
+         strncpy(ROM_SETTINGS.goodname, entry->goodname, 255);
+         ROM_SETTINGS.goodname[255] = '\0';
+         ROM_SETTINGS.savetype = entry->savetype;
+@@ -198,6 +217,7 @@ m64p_error open_rom(const unsigned char* romimage, unsigned int size)
+     }
+     else
+     {
++        ROM_PAKS = rom_paks(NULL);
+         strcpy(ROM_SETTINGS.goodname, ROM_PARAMS.headername);
+         strcat(ROM_SETTINGS.goodname, " (unknown rom)");
+         ROM_SETTINGS.status = 0;
+diff --git a/mupen64plus-core/src/main/rom.h b/mupen64plus-core/src/main/rom.h
+index 853fd3b..70e4778 100644
+--- a/mupen64plus-core/src/main/rom.h
++++ b/mupen64plus-core/src/main/rom.h
+@@ -56,6 +56,7 @@ typedef struct _rom_params
+ extern m64p_rom_header   ROM_HEADER;
+ extern rom_params        ROM_PARAMS;
+ extern m64p_rom_settings ROM_SETTINGS;
++extern unsigned          ROM_PAKS;
+ 
+ /* Supported rom compressiontypes. */
+ enum 

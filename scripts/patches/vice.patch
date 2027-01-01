@@ -1,0 +1,18 @@
+diff --git a/vice/src/sound.c b/vice/src/sound.c
+index 9b54935..edc475f 100644
+--- a/vice/src/sound.c
++++ b/vice/src/sound.c
+@@ -1400,6 +1400,13 @@ static int sound_run_sound(void)
+         }
+     }
+ 
++    /* Loading a snapshot moves the clock, back or far ahead: count from
++     * there, not from the time before it. */
++    if (maincpu_clk < snddata.lastclk || maincpu_clk - snddata.lastclk > 2000000) {
++        snddata.lastclk = maincpu_clk;
++        snddata.fclk = SOUNDCLK_CONSTANT(maincpu_clk);
++    }
++
+     /* if "disable sound emulation on warp" is enabled, exit */
+     if ((sound_emulation_enabled_on_warp == 0) && warp_mode_enabled) {
+         snddata.lastclk = maincpu_clk;

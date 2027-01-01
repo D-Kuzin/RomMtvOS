@@ -1,0 +1,102 @@
+name: Bug report
+description: Something in RomM TV doesn't work as it should
+title: "bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. Issues are public: leave out passwords, tokens and your server's address, in screenshots too. Don't attach or link to games or BIOS files.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      placeholder: |
+        1. Open a game's page
+        2. Select Play
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: often
+    attributes:
+      label: How often does it happen?
+      options:
+        - Every time
+        - Sometimes
+        - Once
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options:
+        - Browsing the library
+        - A game played on the Apple TV
+        - A streamed game
+        - Signing in or profiles
+        - Saves and save states
+        - RetroAchievements
+        - Controllers
+        - Settings
+        - Somewhere else
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Platform and game
+      description: If it's about a game.
+      placeholder: Game Boy, Tobu Tobu Girl
+  - type: input
+    id: app
+    attributes:
+      label: RomM TV version
+      description: In the app, under Settings › About.
+      placeholder: 1.15.0 (26)
+    validations:
+      required: true
+  - type: input
+    id: romm
+    attributes:
+      label: RomM version
+      description: In the app, under Settings › Account.
+      placeholder: 5.5.2
+    validations:
+      required: true
+  - type: input
+    id: tv
+    attributes:
+      label: Apple TV and tvOS version
+      description: In the Apple TV's Settings, under General › About.
+      placeholder: Apple TV 4K (3rd generation), tvOS 26.2
+    validations:
+      required: true
+  - type: input
+    id: controller
+    attributes:
+      label: Controller
+      description: If it's about playing or controls.
+      placeholder: DualSense, Siri Remote
+  - type: textarea
+    id: more
+    attributes:
+      label: Screenshots, videos and anything else
+      description: Drag files in here. A photo of the TV is fine.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send it
+      options:
+        - label: I searched the open issues and didn't find this one.
+          required: true
+        - label: There are no passwords, tokens, server addresses, games or BIOS files in it.
+          required: true

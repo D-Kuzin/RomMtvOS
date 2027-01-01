@@ -1,0 +1,164 @@
+diff --git a/3rdparty/zlib/zutil.h b/3rdparty/zlib/zutil.h
+index b079ea6..7439d6c 100644
+--- a/3rdparty/zlib/zutil.h
++++ b/3rdparty/zlib/zutil.h
+@@ -130,7 +130,7 @@ extern z_const char * const z_errmsg[10]; /* indexed by 2-zlib_error */
+ #  endif
+ #endif
+ 
+-#if defined(MACOS) || defined(TARGET_OS_MAC)
++#if defined(MACOS)
+ #  define OS_CODE  7
+ #  ifndef Z_SOLO
+ #    if defined(__MWERKS__) && __dest_os != __be_os && __dest_os != __win32_os
+diff --git a/scripts/src/main.lua b/scripts/src/main.lua
+index 20dccb9..ad0ec70 100644
+--- a/scripts/src/main.lua
++++ b/scripts/src/main.lua
+@@ -242,9 +242,6 @@ end
+ 
+ if (STANDALONE~=true) then
+ 	if _OPTIONS["targetos"]=="macosx" and (not override_resources) then
+-		linkoptions {
+-			"-sectcreate __TEXT __info_plist " .. _MAKE.esc(GEN_DIR) .. "resource/" .. _subtarget .. "-Info.plist"
+-		}
+ 		custombuildtask {
+ 			{ GEN_DIR .. "version.cpp" ,  GEN_DIR .. "resource/" .. _subtarget .. "-Info.plist",    {  MAME_DIR .. "scripts/build/verinfo.py" }, {"@echo Emitting " .. _subtarget .. "-Info.plist" .. "...",    PYTHON .. " $(1)  -p -b " .. _subtarget .. " $(<) > $(@)" }},
+ 		}
+diff --git a/src/frontend/mame/clifront.cpp b/src/frontend/mame/clifront.cpp
+index c409f4e..8e4344a 100644
+--- a/src/frontend/mame/clifront.cpp
++++ b/src/frontend/mame/clifront.cpp
+@@ -220,6 +220,7 @@ void free_man(){
+ 
+ 	util::archive_file::cache_clear();
+ 	delete retro_manager;
++	retro_manager = nullptr;
+ }
+ #endif
+ 
+diff --git a/src/frontend/mame/mame.cpp b/src/frontend/mame/mame.cpp
+index 5f7cdcb..4f5c4e4 100644
+--- a/src/frontend/mame/mame.cpp
++++ b/src/frontend/mame/mame.cpp
+@@ -362,6 +362,15 @@ void retro_finish(){
+ 	printf("retro_finish end\n");
+ }
+ 
++/* After a game that didn't start (its BIOS missing): what it made, freed. */
++void retro_abandon(){
++	if (!retro_manager)
++		return;
++	if (retro_manager->machine() != nullptr)
++		free_machineconfig();
++	free_man();
++}
++
+ void retro_main_loop()
+ {
+ 	retro_global_machine->retro_loop();
+diff --git a/src/osd/libretro/libretro-internal/libretro.cpp b/src/osd/libretro/libretro-internal/libretro.cpp
+index a128d56..3518235 100644
+--- a/src/osd/libretro/libretro-internal/libretro.cpp
++++ b/src/osd/libretro/libretro-internal/libretro.cpp
+@@ -37,7 +37,7 @@ float view_aspect=1.0f; // aspect for current view
+ 
+ int SHIFTON           = -1;
+ int NEWGAME_FROM_OSD  = 0;
+-char RPATH[512];
++char RPATH[1024];
+ 
+ static char option_mouse[50];
+ static char option_lightgun[50];
+@@ -657,6 +657,7 @@ void retro_init (void)
+ }
+ 
+ extern void retro_finish();
++extern void retro_abandon();
+ extern void retro_main_loop();
+ int RLOOP=1;
+ 
+@@ -664,6 +665,8 @@ void retro_deinit(void)
+ {
+    printf("RETRO DEINIT\n");
+    if(retro_load_ok)retro_finish();
++   else retro_abandon();
++   retro_load_ok=false;
+ }
+ 
+ void retro_reset (void)
+@@ -671,6 +674,12 @@ void retro_reset (void)
+    mame_reset = 1;
+ }
+ 
++extern int ENDEXEC;
++extern int PARAMCOUNT;
++
++/* The next frame starts the game (set by retro_load_game, for each game). */
++static bool first_run=true;
++
+ void retro_run (void)
+ {
+    bool updated = false;
+@@ -681,10 +690,9 @@ void retro_run (void)
+       update_runtime_variables();
+    }
+ 
+-   static int mfirst=1;
+-   if(mfirst==1)
++   if(first_run)
+    {
+-      mfirst++;
++      first_run=false;
+       int res=mmain2(1,RPATH);
+       if (log_cb)log_cb(RETRO_LOG_INFO,"RES:%d\n",res);
+       if (res !=0)
+@@ -767,6 +775,15 @@ bool retro_load_game(const struct retro_game_info *info)
+     extract_basename(basename, info->path, sizeof(basename));
+     extract_directory(g_rom_dir, info->path, sizeof(g_rom_dir));
+     strcpy(RPATH,info->path);
++
++    /* Nothing of the game before, when the core stays loaded. */
++    first_run = true;
++    retro_pause = 0;
++    retro_load_ok = false;
++    NEWGAME_FROM_OSD = 0;
++    RLOOP = 1;
++    ENDEXEC = 0;
++    PARAMCOUNT = 0;
+     return true;
+ }
+ 
+diff --git a/src/osd/libretro/libretro-internal/retro_init.cpp b/src/osd/libretro/libretro-internal/retro_init.cpp
+index 4eeedd5..de54b00 100644
+--- a/src/osd/libretro/libretro-internal/retro_init.cpp
++++ b/src/osd/libretro/libretro-internal/retro_init.cpp
+@@ -330,7 +330,9 @@ static void Set_Default_Option(void)
+ {
+    /* some hardcoded default options. */
+ 
+-   // Add_Option(forcedSystem);
++   /* The program's name goes first: without one, the option after was
++    * taken for it (-nothrottle, so the core kept to real time itself). */
++   Add_Option(core);
+ 
+    if(throttle_enable)
+       Add_Option("-throttle");
+@@ -389,7 +391,7 @@ static void Set_Default_Option(void)
+ static void Set_Path_Option(void)
+ {
+    int i;
+-   char tmp_dir[256];
++   char tmp_dir[1024];
+ 
+    /*Setup path option according to retro (save/system) directory,
+     * or current if NULL. */
+@@ -441,7 +443,7 @@ static void Set_Path_Option(void)
+ static int execute_game(char* path)
+ {
+    unsigned i;
+-   char tmp_dir[256];
++   char tmp_dir[1024];
+    int gameRot=0;
+    int driverIndex;
+ 
