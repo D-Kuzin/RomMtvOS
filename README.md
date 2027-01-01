@@ -1,21 +1,80 @@
-<h1 align="center">RomM TV</h1>
+<div align="center">
+  <img src="icon.png" width="220" alt="RomM TV's icon">
 
-<p align="center">
-  Your self-hosted <a href="https://github.com/rommapp/romm">RomM</a> game library on Apple TV.<br>
-  Browse it on the big screen, play on the Apple TV itself, or stream from your server.
-</p>
+  <h1>RomM TV</h1>
 
-<p align="center">
+  <h3>Your self-hosted RomM library, on Apple TV.</h3>
+
   <a href="https://testflight.apple.com/join/yJEuuabK"><b>Join the TestFlight beta</b></a> ·
   <a href="https://github.com/D-Kuzin/RomMtvOS/issues/new/choose">Report a bug</a> ·
   <a href="PRIVACY.md">Privacy</a>
+</div>
+
+# Overview
+
+Browse, play and stream your game collection from the sofa. RomM TV connects to your own [RomM](https://github.com/rommapp/romm) server, plays games on the Apple TV itself or streams them from the server, and keeps your saves in sync. No games are included: it shows and plays only what's on your server.
+
+<p align="center">
+  <a href="https://testflight.apple.com/join/yJEuuabK"><img src="screenshots/showcase.gif" alt="A tour of RomM TV: Home, platforms, a game, achievements, snapshots, switching profile and playing" width="1000"></a>
 </p>
 
-<p align="center"><img src="screenshots/showcase.gif" alt="Continuing The Wind Waker HD from Home, streamed from the server" width="720"></p>
+## Contents
 
-No games are included: the app shows and plays only what's on your own RomM server. It's free, and an unofficial client that isn't affiliated with the RomM project.
+- [Features](#features)
+- [Platforms](#platforms)
+- [Installation](#installation)
+- [Screenshots](#screenshots)
+  - [Home and your library](#home-and-your-library)
+  - [Profiles and signing in](#profiles-and-signing-in)
+  - [Game pages](#game-pages)
+  - [Manuals and walkthroughs](#manuals-and-walkthroughs)
+  - [Saves and save states](#saves-and-save-states)
+  - [RetroAchievements](#retroachievements)
+  - [Play on the Apple TV](#play-on-the-apple-tv)
+  - [Install games from RomM on the web](#install-games-from-romm-on-the-web)
+  - [Stream from your server](#stream-from-your-server)
+  - [Controllers and settings](#controllers-and-settings)
+- [Report a bug or suggest something](#report-a-bug-or-suggest-something)
+- [Where's the code?](#wheres-the-code)
+- [Privacy](#privacy)
+- [Credits](#credits)
 
-## Install
+## Features
+
+- [Play on the Apple TV](#play-on-the-apple-tv) with built-in emulators, or [stream from your server](#stream-from-your-server) with hardware video decoding
+- Keep [saves and states](#saves-and-save-states) in sync with RomM, and go back to an earlier snapshot
+- Earn [RetroAchievements](#retroachievements), and see your progress in every game
+- Switch between [profiles](#profiles-and-signing-in), even on different servers, with an optional PIN
+- Read [manuals and walkthroughs](#manuals-and-walkthroughs) on the TV, also while you play
+- [Send a game to the Apple TV](#install-games-from-romm-on-the-web) from RomM on the web
+- Play together on your server, or invite a friend's browser
+- Use the Siri Remote or [your own controller](#controllers-and-settings), with buttons you choose
+- Free, without ads, tracking or purchases
+
+## Platforms
+
+Games play in two ways: on the Apple TV itself, or streamed from your RomM server. Where both work, you choose for each platform in Settings.
+
+| | On the Apple TV | Streamed only |
+|---|---|---|
+| **Nintendo** | NES, Famicom Disk System\*, Super Nintendo, Nintendo 64, Game Boy, Game Boy Color, Game Boy Advance, Nintendo DS, Virtual Boy | GameCube, Wii, Wii U, Switch, DSi, 3DS, Pokémon Mini |
+| **Sony** | PlayStation, PlayStation Portable | PlayStation 2, PlayStation 3, PlayStation 4 |
+| **Sega** | Master System, Game Gear, Mega Drive / Genesis, Mega-CD / Sega CD\*, 32X, Saturn, Dreamcast | SG-1000, Pico, Model 3 |
+| **Microsoft** | | Xbox, Xbox 360 |
+| **Atari** | 2600, 5200, 7800, Lynx, Jaguar | Jaguar CD, 8-bit computers, ST |
+| **NEC** | PC Engine / TurboGrafx-16, PC Engine CD / TurboGrafx-CD\*, SuperGrafx, PC-FX\* | PC-8800, PC-9800 |
+| **SNK** | Neo Geo, Neo Geo Pocket, Neo Geo Pocket Color | Neo Geo CD |
+| **Arcade** | Games for MAME 2003-Plus and FinalBurn Neo | Games for current MAME |
+| **Commodore** | Commodore 64, Commodore 128†, VIC-20, PET†, Plus/4, Amiga, Amiga CD32 | CDTV |
+| **Other consoles** | 3DO\*, ColecoVision, Philips CD-i\*, WonderSwan, WonderSwan Color | Intellivision, Vectrex, Odyssey² / Videopac, Arcadia 2001, Channel F, Super Cassette Vision, Supervision, Pocket Challenge V2 |
+| **Computers and more** | DOS, Doom†, ZX Spectrum, Amstrad CPC† | MSX, MSX2, Apple II, Sharp X68000, TI-83, ScummVM |
+
+\* Needs a BIOS on your RomM server to play on the Apple TV. Some others need one too, for some games or when streamed.<br>
+† Plays on the Apple TV only. Everything else in that column can be streamed as well.
+
+What you can stream depends on how your server is set up. The list is what RomM's streaming supports at the moment, and some of it is less tested: see [RomM's guide](https://docs.romm.app/latest/using/emulator-streaming/).
+
+## Installation
 
 1. Install [TestFlight](https://apps.apple.com/app/testflight/id899247664) on your Apple TV.
 2. Open the [public TestFlight link](https://testflight.apple.com/join/yJEuuabK) on your iPhone, iPad or Mac, signed in with the same Apple Account, and accept.
@@ -29,7 +88,7 @@ You need:
 
 No server yet? Enter RomM's public demo, `https://demo.romm.app`, and choose **Continue Without Account**.
 
-## Features
+## Screenshots
 
 ### Home and your library
 
@@ -180,4 +239,4 @@ No analytics, tracking or ads, and the developer runs no servers for the app. Se
 
 ## Credits
 
-The RomM logo, platform icons and colours come from [RomM](https://github.com/rommapp/romm) (AGPL-3.0). The games in the screenshots belong to their owners, and are shown only to present the app. None come with it.
+RomM TV is an unofficial app. It isn't affiliated with the RomM project, or with any game or console maker. The RomM logo, platform icons and colours come from [RomM](https://github.com/rommapp/romm) (AGPL-3.0). The games in the screenshots belong to their owners, and are shown only to present the app. None come with it.

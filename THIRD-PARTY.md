@@ -58,6 +58,7 @@ The app's emulators are libretro cores, built from the sources below by [`script
 | rcheevos | RetroAchievements while playing on this Apple TV | RetroAchievements | [MIT](licences/MIT-rcheevos.txt) | [github.com/RetroAchievements/rcheevos](https://github.com/RetroAchievements/rcheevos) at `12.5.0` |  |
 | UnRAR | Games kept in RAR archives | Alexander L. Roshal | [UnRAR licence (freeware)](licences/UnRAR.txt) | [rarlab.com/rar_add.htm](https://rarlab.com/rar_add.htm) at `7.3.3` |  |
 | LZMA SDK | Games kept in 7z archives | Igor Pavlov | Public domain | [github.com/ip7z/7zip](https://github.com/ip7z/7zip) at `26.06` | PPMd decoding turned on (Z7_PPMD_SUPPORT in 7zDec.c). |
+| WebRTC | Streaming over WebRTC | The WebRTC project authors | [BSD-3-Clause](licences/BSD-WebRTC.txt) | [github.com/webrtc-sdk/webrtc](https://github.com/webrtc-sdk/webrtc) at `150.7871.10` |  |
 | FFmpeg | PSP games' videos (in PPSSPP) | FFmpeg developers | [LGPL-2.1](licences/LGPL-2.1.txt) | [github.com/hrydgard/ppsspp-ffmpeg](https://github.com/hrydgard/ppsspp-ffmpeg) at `654c7da` |  |
 | Swift OpenAPI Runtime | Talking to your RomM server | Apple Inc. | [Apache-2.0](licences/Apache-2.0.txt) | [github.com/apple/swift-openapi-runtime](https://github.com/apple/swift-openapi-runtime) at `1.13.4` |  |
 | Swift OpenAPI URLSession | Talking to your RomM server | Apple Inc. | [Apache-2.0](licences/Apache-2.0.txt) | [github.com/apple/swift-openapi-urlsession](https://github.com/apple/swift-openapi-urlsession) at `1.4.0` |  |
